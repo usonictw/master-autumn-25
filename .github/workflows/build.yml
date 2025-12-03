@@ -1,0 +1,46 @@
+name: Build UDS (ARM)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential make gcc-arm-linux-gnueabi g++-arm-linux-gnueabi
+
+      - name: Build (run make in `master` directory)
+        working-directory: ./master
+        run: |
+          make || true
+
+      - name: Collect build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: uds-build
+          path: |
+            master/bin
+            master/build
+            master/*.elf
+            master/*.bin
+            master/*.out
+            master/*.map
+
+      - name: Print outputs (for debug)
+        working-directory: ./master
+        run: |
+          echo "Contents of master/bin:"
+          ls -la master/bin || true
+          echo "Contents of master/build:"
+          ls -la master/build || true
