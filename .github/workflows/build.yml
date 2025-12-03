@@ -20,10 +20,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential make gcc-arm-linux-gnueabi g++-arm-linux-gnueabi
 
-      - name: Build (run make in `master` directory)
-        working-directory: ./master
+      - name: Build (run make in repository root)
+        # run make in repo root (some repos already contain project files at root)
+        working-directory: .
         run: |
-          make || true
+          make
 
       - name: Collect build artifacts
         uses: actions/upload-artifact@v4
@@ -38,9 +39,9 @@ jobs:
             master/*.map
 
       - name: Print outputs (for debug)
-        working-directory: ./master
+        working-directory: .
         run: |
-          echo "Contents of master/bin:"
-          ls -la master/bin || true
-          echo "Contents of master/build:"
-          ls -la master/build || true
+          echo "Contents of bin/ (if exists):"
+          ls -la bin || true
+          echo "Contents of build/ (if exists):"
+          ls -la build || true
